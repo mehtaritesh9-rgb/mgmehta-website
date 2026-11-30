@@ -170,13 +170,31 @@
     ring(870, 772, 4, 8, 'tag', 0.9, 1.5, { pivot: 1 });
     for (var y = 800; y < 836; y += 9) strokePath([[848, y], [884, y + 4]], 10, 'tag', 0.45, 1.4, 0, { pivot: 1 });
   })();
+  // Loop-X drawcords: two flat cords leave the hem through eyelets and end in tips
+  [-1, 1].forEach(function (sd) {
+    var ax = CX + sd * 58, ay = 792, ex = { ax: ax, ay: ay, cs: sd };
+    ring(ax, ay, 6, 12, 'cord', 0.9, 1.6, ex);
+    var c0 = [ax, ay + 4], c1 = [ax + sd * 6, ay + 52], c2 = [ax + sd * 20, ay + 104];
+    var n = Math.round(46 * DENSITY);
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, mt = 1 - t;
+      var x = mt * mt * c0[0] + 2 * mt * t * c1[0] + t * t * c2[0];
+      var y = mt * mt * c0[1] + 2 * mt * t * c1[1] + t * t * c2[1];
+      var dx = 2 * mt * (c1[0] - c0[0]) + 2 * t * (c2[0] - c1[0]);
+      var dy = 2 * mt * (c1[1] - c0[1]) + 2 * t * (c2[1] - c1[1]);
+      var L = Math.hypot(dx, dy) || 1;
+      for (var k = -1; k <= 1; k++) add(x - dy / L * k * 3.2, y + dx / L * k * 3.2, 'cord', k === 0 ? 0.85 : 0.6, 1.7, 0, ex);
+    }
+    var tx = c2[0] - c1[0], ty = c2[1] - c1[1], TL = Math.hypot(tx, ty); tx /= TL; ty /= TL;
+    for (var j = 1; j <= 9; j++) for (var k2 = -1; k2 <= 1; k2++) add(c2[0] + tx * j * 2.2 - ty * k2 * 2.2, c2[1] + ty * j * 2.2 + tx * k2 * 2.2, 'cord', 0.95, 1.8, 0, ex);
+  });
   // Lining, only visible while the zipper is open
   for (var i = 0; i < Math.round(240 * DENSITY); i++) add(CX, NECK_Y + rnd() * (HEM_Y - 55 - NECK_Y), 'lining', 0.22 + rnd() * 0.2, 1.5, 0, { u: rnd() * 2 - 1 });
   // Ambient dust around the jacket
   for (var d = 0; d < Math.round(320 * DENSITY); d++) add(rnd() * 1000, rnd() * 1000, 'dust', 0.06 + rnd() * 0.22, 1 + rnd() * 1.4, 0, { vx: (rnd() - 0.5) * 6, vy: (rnd() - 0.5) * 6 });
 
   // ---------- State ----------
-  var HIGHLIGHT = { zippers: ['zip', 'slider'], thread: ['seam'], buttons: ['button'], rivets: ['rivet'], elastic: ['rib'], labels: ['label'], tagpins: ['tag'] };
+  var HIGHLIGHT = { zippers: ['zip', 'slider'], thread: ['seam'], buttons: ['button'], rivets: ['rivet'], elastic: ['rib'], labels: ['label'], tagpins: ['tag'], drawcords: ['cord'] };
   var active = 'zippers';
   var zipT = 0;            // 0 = open, 1 = closed
   var zipTarget = 0;
@@ -225,6 +243,7 @@
     var pulse = reduce ? 0 : Math.sin(t * 4.2);
     var stretch = active === 'elastic' && !reduce ? Math.sin(t * 3) * 0.07 : 0;
     var sewPhase = (t * 0.35) % 1;
+    var cordSwing = active === 'drawcords' && !reduce;
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -253,6 +272,10 @@
           }
         }
 
+        if (p.part === 'cord' && cordSwing) {
+          var ca = Math.sin(t * 2.4 + (p.cs > 0 ? 1.1 : 0)) * 0.14, cdx = x - p.ax, cdy = y - p.ay;
+          x = p.ax + cdx * Math.cos(ca) - cdy * Math.sin(ca); y = p.ay + cdx * Math.sin(ca) + cdy * Math.cos(ca);
+        }
         if (p.pivot && swing) {
           var dx = x - PIVOT[0], dy = y - PIVOT[1], c = Math.cos(swing), sn = Math.sin(swing);
           x = PIVOT[0] + dx * c - dy * sn; y = PIVOT[1] + dx * sn + dy * c;
