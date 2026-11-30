@@ -41,7 +41,7 @@
       caption.innerHTML = btn.getAttribute('data-caption');
       more.href = btn.getAttribute('data-href');
       more.querySelector('span').textContent = btn.getAttribute('data-more');
-      ask.href = window.mgWhatsApp('Hi M.G. Mehta & Sons, I need a rate for ' + btn.getAttribute('data-name').toLowerCase() + '.\nProduct: \nQuantity: \nReference photo: Yes / No');
+      ask.href = btn.getAttribute('data-ask') || window.mgWhatsApp('Hi M.G. Mehta & Sons, I need a rate for ' + btn.getAttribute('data-name').toLowerCase() + '.\nProduct: \nQuantity: \nReference photo: Yes / No');
       if (window.mgJacket) window.mgJacket.select(btn.getAttribute('data-key'));
       if (focus) btn.focus();
     }
