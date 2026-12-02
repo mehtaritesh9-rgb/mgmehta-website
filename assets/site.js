@@ -31,12 +31,21 @@
     var more = document.getElementById('showcase-more');
     var ask = document.getElementById('showcase-ask');
     var caption = document.getElementById('jacket-caption');
+    // Label the panel with the selected tab, so screen readers announce which product is showing
+    var panel = document.querySelector('.showcase-detail');
+    if (panel) panel.id = panel.id || 'showcase-panel';
+    items.forEach(function (b) {
+      if (!b.id) b.id = 'showcase-tab-' + b.getAttribute('data-key');
+      if (panel) b.setAttribute('aria-controls', panel.id);
+      if (panel && b.getAttribute('aria-selected') === 'true') panel.setAttribute('aria-labelledby', b.id);
+    });
     function select(btn, focus) {
       items.forEach(function (b) {
         var on = b === btn;
         b.setAttribute('aria-selected', on ? 'true' : 'false');
         b.tabIndex = on ? 0 : -1;
       });
+      if (panel) panel.setAttribute('aria-labelledby', btn.id);
       text.textContent = btn.getAttribute('data-text');
       caption.innerHTML = btn.getAttribute('data-caption');
       more.href = btn.getAttribute('data-href');
