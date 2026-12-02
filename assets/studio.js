@@ -9,6 +9,7 @@ const rootEl = root.getElementById("ls");
 /* ===================== EDIT HERE: the options shown on the page ===================== */
 const CONFIG = {
   contact: { whatsapp: "919727771607", display: "97277 71607" },
+  minQty: 5000,   // labels: this many pieces or more. Tags: only multiples of this number.
   /* 20 most used sizes: [length, width, unit]. Sizes are WITHOUT stitching margin. */
   sizes: [[2.5,1,"in"],[2,1.5,"in"],[2,0.5,"in"],[3,1.5,"in"],[75,20,"mm"],[2.5,1.25,"in"],[2.5,1.75,"in"],[2.3,1.5,"in"],[2.75,1,"in"],[5,1.25,"in"],
           [3,1.25,"in"],[3,1,"in"],[3.5,1.5,"in"],[2.75,0.5,"in"],[2,1,"in"],[4.5,1.25,"in"],[4,1.5,"in"],[40,20,"mm"],[2.5,1.5,"in"],[3.75,0.75,"in"]],
@@ -108,7 +109,16 @@ function check() {
   }
   if (!err && S.customOn) { const [cl, cb, cu] = curSize(), f = cu === "mm" ? 1 : 25.4; if (!(cl * f >= 5 && cl * f <= 300 && cb * f >= 5 && cb * f <= 300)) err = "Enter a custom size between 5 and 300 mm on each side."; }
   if (!err && !(qty > 0)) err = "Enter the quantity you need, in step 7.";
-  return { qty, err };
+  const qtyErr = qtyRule(qty); if (!err && qtyErr) err = qtyErr;
+  return { qty, err, qtyErr };
+}
+/* quantity rules: hang tags only in multiples of 5,000; labels 5,000 pieces or more (the total, when sizes are listed separately) */
+function qtyRule(qty) {
+  if (!(qty > 0)) return "";
+  const m = CONFIG.minQty;
+  if (prod().kind === "tag") return qty >= m && qty % m === 0 ? "" : `Hang tags are made in multiples of ${fmt(m)} pieces, for example ${fmt(m)}, ${fmt(m * 2)} or ${fmt(m * 3)}.`;
+  if (qty >= m) return "";
+  return S.bySize ? `The total of all sizes must be at least ${fmt(m)} pieces.` : `Labels start at ${fmt(m)} pieces. Please enter ${fmt(m)} or more.`;
 }
 function describe() {
   const P = prod(); let mid = "";
@@ -224,7 +234,7 @@ function buildQty() {
     refresh();
   });
   if (!S.bySize) {
-    const r = document.createElement("div"); r.className = "qrow"; r.innerHTML = `<label for="qtyIn">Quantity (pieces)</label><input type="number" id="qtyIn" step="100" min="1" inputmode="numeric" placeholder="e.g. 10000" value="${S.qty || ""}">`;
+    const tagQ = P.kind === "tag", r = document.createElement("div"); r.className = "qrow"; r.innerHTML = `<label for="qtyIn">Quantity (pieces)</label><input type="number" id="qtyIn" step="${tagQ ? CONFIG.minQty : 100}" min="${CONFIG.minQty}" inputmode="numeric" placeholder="e.g. ${tagQ ? CONFIG.minQty : 10000}" value="${S.qty || ""}">`;
     el.appendChild(r);
     $("qtyIn").addEventListener("input", e => { S.qty = Math.max(0, Math.round(+e.target.value || 0)); updateSummary(); });
   } else {
@@ -242,6 +252,9 @@ function buildQty() {
     a.innerHTML = `<button type="button" class="opt" id="addRow"><b>+ Add size</b></button><span class="note" style="margin:0" id="rowsTot"></span>`;
     el.appendChild(a); $("addRow").addEventListener("click", () => { S.rows.push({ name: "", qty: 0 }); refresh(); });
   }
+  const hint = document.createElement("p"); hint.className = "note"; hint.id = "qtyHint";
+  hint.textContent = qtyHintText();
+  el.appendChild(hint);
 }
 function drawCareIcon(c, kind, o, cx, cy, s, col) {
   c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(1.1, s * 0.11); c.lineJoin = "round"; c.lineCap = "round"; c.setLineDash([]);
@@ -522,7 +535,9 @@ function updateSummary() {
   $("reqTitle").textContent = describe();
   $("reqQty").textContent = c.qty > 0 ? `${fmt(c.qty)} pieces` : "Quantity not entered yet";
   const t = $("rowsTot"); if (t) t.textContent = `Total ${fmt(c.qty)} pieces`;
+  const h = $("qtyHint"); if (h) { h.className = c.qtyErr ? "warn" : "note"; if (c.qtyErr) h.textContent = c.qtyErr; else h.textContent = qtyHintText(); }
 }
+function qtyHintText() { const m = CONFIG.minQty; return prod().kind === "tag" ? `Hang tags are made in multiples of ${fmt(m)} pieces: ${fmt(m)}, ${fmt(m * 2)}, ${fmt(m * 3)} and so on.` : S.bySize ? `Labels start at ${fmt(m)} pieces in total across all sizes.` : `Labels start at ${fmt(m)} pieces.`; }
 function buildSizeSel() {
   const s = $("sizeSel"); s.innerHTML = "";
   sizeOrder().forEach(i => { const o = document.createElement("option"); o.value = String(i); o.textContent = `${sizeName(i)}  ·  ${num(sizeArea(i))} sq inch`; s.appendChild(o); });
@@ -540,7 +555,7 @@ function designCode() {
   return btoa(unescape(encodeURIComponent(JSON.stringify(d))));
 }
 function orderText(o, withCode) {
-  const L = ["Hi M.G. Mehta & Sons, I would like a rate for this custom order from your website.", "", `Request ${o.id}`, `Product: ${o.label}`, `Quantity: ${o.qty > 0 ? fmt(o.qty) + " pcs" : "to be confirmed"}`];
+  const L = ["Hi M.G. Mehta & Sons, I would like a rate for this custom order from your website.", "", `Request ${o.id}`, "This is a mock design from your website. Please confirm the final design and rate on WhatsApp.", `Product: ${o.label}`, `Quantity: ${o.qty > 0 ? fmt(o.qty) + " pcs" : "to be confirmed"}`];
   if (o.sample) L.push("Sample first: yes");
   if (o.sizes && o.sizes.length) L.push("Sizes: " + o.sizes.map(s => `${s.name} ${fmt(s.qty)}`).join(", "));
   if (o.margin) L.push(`Stitching margin: ${o.margin} (cut piece ${o.cutPiece} inch)`);
@@ -586,20 +601,21 @@ function makeProof(o) {
   if (P.kind === "tag") { const T = S.tag; l1 = fmt(o.qty) + " PCS" + (T.dori === "dori" ? " WITH DORI" : T.dori === "elastic" ? " WITH ELASTIC" : "") + (T.plastic ? " & PLASTIC" : ""); l2 = T.paste ? "PASTING" : "SINGLE UV"; }
   else { l1 = (o.qty > 0 ? fmt(o.qty) + " PCS" : "SAMPLE"); l2 = finishObj().name.toUpperCase() + (S.bySize ? ": " + S.rows.map(r => r.name + " " + fmt(r.qty)).join(", ") : ""); }
   proofMode = true; draw();
-  const c = document.createElement("canvas"); c.width = 900; c.height = 830; const x = c.getContext("2d");
-  x.fillStyle = "#ffffff"; x.fillRect(0, 0, 900, 830); x.textAlign = "center"; x.textBaseline = "alphabetic";
+  const c = document.createElement("canvas"); c.width = 900; c.height = 870; const x = c.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, 900, 870); x.textAlign = "center"; x.textBaseline = "alphabetic";
   x.fillStyle = "#c62828"; x.font = "700 52px Arial, sans-serif"; x.fillText(o.id, 450, 64);
   x.fillStyle = "#222"; x.font = "400 40px Arial, sans-serif"; x.fillText(sz, 450, 118);
   x.drawImage(cv, 40, 140, 820, 492);
   x.fillStyle = "#c62828"; x.font = "700 52px Arial, sans-serif"; x.fillText(l1, 450, 700, 840);
   x.fillStyle = "#222"; x.font = "700 46px Arial, sans-serif"; x.fillText(l2, 450, 765, 840);
+  x.fillStyle = "#666"; x.font = "400 26px Arial, sans-serif"; x.fillText("MOCK DESIGN. Final design and rate will be shared on WhatsApp.", 450, 828, 860);
   proofMode = false; draw();
   return c.toDataURL("image/jpeg", 0.72);
 }
 function finish() {
   const o = lastOrder;
   $("doneTitle").textContent = "Your request is ready to send";
-  $("doneSub").textContent = `Tap Send on WhatsApp. Your details fill in automatically. Please attach your artwork file (${o.fileName}) in the same chat before you send. We review complete requests and share the rate on WhatsApp.`;
+  $("doneSub").textContent = `Tap Send on WhatsApp. Your details fill in automatically. Please attach your artwork file (${o.fileName}) in the same chat before you send. The design shown is a mock design. We review complete requests and share the final design and rate on WhatsApp.`;
   $("summary").textContent = orderText(o, false);
   if (o.proof) { $("proofImg").src = o.proof; $("proofImg").hidden = false; $("dlProof").href = o.proof; $("dlProof").hidden = false; } else { $("proofImg").hidden = true; $("dlProof").hidden = true; }
   $("wa").href = "https://wa.me/" + CONFIG.contact.whatsapp + "?text=" + encodeURIComponent(orderText(o, true));
