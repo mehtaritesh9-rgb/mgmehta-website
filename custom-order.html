@@ -32,7 +32,7 @@
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mgmehta.in/"},{"@type":"ListItem","position":2,"name":"Labels","item":"https://mgmehta.in/labels"},{"@type":"ListItem","position":3,"name":"Custom order","item":"https://mgmehta.in/custom-order"}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I get a rate?","acceptedAnswer":{"@type":"Answer","text":"Design your label or tag, add your artwork and company details, and send the request on WhatsApp. After we review it, we share the rate on WhatsApp."}},{"@type":"Question","name":"Why do you need my artwork file?","acceptedAnswer":{"@type":"Answer","text":"A rate depends on your actual design, so we share rates only for complete requests: your design choices, quantity, artwork file and company details."}},{"@type":"Question","name":"What artwork files do you accept?","acceptedAnswer":{"@type":"Answer","text":"PDF, Adobe Illustrator (.ai) and CorelDRAW (.cdr) files. You attach the same file in the WhatsApp chat when you send your request."}},{"@type":"Question","name":"Can I get a woven label sample first?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Sample first for a woven label and we will share the sample details along with the rate."}},{"@type":"Question","name":"Is the order placed on the website?","acceptedAnswer":{"@type":"Answer","text":"No. The page prepares a WhatsApp message with every detail of your request. You send it to us, we review it, and we confirm the rate, artwork and payment with you before production starts."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I get a rate?","acceptedAnswer":{"@type":"Answer","text":"Design your label or tag, add your artwork and company details, and send the request on WhatsApp. After we review it, we share the rate on WhatsApp."}},{"@type":"Question","name":"Is the preview the final design?","acceptedAnswer":{"@type":"Answer","text":"No. The preview is a mock design that shows your idea. We confirm the final design and the rate with you on WhatsApp before production starts."}},{"@type":"Question","name":"Why do you need my artwork file?","acceptedAnswer":{"@type":"Answer","text":"A rate depends on your actual design, so we share rates only for complete requests: your design choices, quantity, artwork file and company details."}},{"@type":"Question","name":"What artwork files do you accept?","acceptedAnswer":{"@type":"Answer","text":"PDF, Adobe Illustrator (.ai) and CorelDRAW (.cdr) files. You attach the same file in the WhatsApp chat when you send your request."}},{"@type":"Question","name":"Can I get a woven label sample first?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Sample first for a woven label and we will share the sample details along with the rate."}},{"@type":"Question","name":"Is the order placed on the website?","acceptedAnswer":{"@type":"Answer","text":"No. The page prepares a WhatsApp message with every detail of your request. You send it to us, we review it, and we confirm the rate, artwork and payment with you before production starts."}}]}
 </script>
 <style>
 body { padding-bottom: 0; }
@@ -64,7 +64,7 @@ body { padding-bottom: 0; }
 <div class="container">
 <ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/labels">Labels</a></li><li aria-current="page">Custom order</li></ol>
 <h1>Design your custom label or tag</h1>
-<p class="lede">Choose the type, size, cut style and colours, add your artwork and company details, and send the request on WhatsApp. We review every request and share the rate on WhatsApp.</p>
+<p class="lede">Choose the type, size, cut style and colours, add your artwork and company details, and send the request on WhatsApp. The preview is a mock design. We review every request and share the final design and rate on WhatsApp.</p>
 </div>
 </section>
 <section class="section section-surface" aria-label="Custom label and tag request" style="padding-block: clamp(28px, 4vw, 56px)">
@@ -77,11 +77,11 @@ body { padding-bottom: 0; }
 </section>
 <section class="section" aria-labelledby="how-title">
 <div class="container">
-<div class="section-head"><h2 id="how-title">How it works</h2><p>You design it, we review it, and the rate comes to you on WhatsApp.</p></div>
+<div class="section-head"><h2 id="how-title">How it works</h2><p>You design it, we review it, and the final design and rate come to you on WhatsApp.</p></div>
 <ol class="cells steps cols-3">
-<li><h3>Design it</h3><p>Pick the product, size, cut style, colours and quantity. The preview updates as you choose.</p></li>
+<li><h3>Design it</h3><p>Pick the product, size, cut style, colours and quantity. The preview is a mock design and updates as you choose.</p></li>
 <li><h3>Send it on WhatsApp</h3><p>Add your artwork and company details. WhatsApp opens with everything filled in, and you attach your artwork file.</p></li>
-<li><h3>Get your rate</h3><p>We review your request and share the rate on WhatsApp. Once you approve, we confirm the artwork and payment and start production.</p></li>
+<li><h3>Get your final design and rate</h3><p>We review your request and share the final design and rate on WhatsApp. Once you approve, we confirm the artwork and payment and start production.</p></li>
 </ol>
 </div>
 </section>
@@ -96,6 +96,10 @@ body { padding-bottom: 0; }
 <details open>
 <summary>How do I get a rate?</summary>
 <p>Design your label or tag, add your artwork and company details, and send the request on WhatsApp. After we review it, we share the rate on WhatsApp.</p>
+</details>
+<details>
+<summary>Is the preview the final design?</summary>
+<p>No. The preview is a mock design that shows your idea. We confirm the final design and the rate with you on WhatsApp before production starts.</p>
 </details>
 <details>
 <summary>Why do you need my artwork file?</summary>
@@ -230,6 +234,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background-size: 24px 24px;
 }
 .stage canvas { display: block; width: 100%; height: auto; }
+.stage .mock { position: absolute; left: 10px; bottom: 10px; font: 600 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); background: color-mix(in srgb, var(--mat) 80%, transparent); padding: 2px 7px; border-radius: 4px; }
 .stage .chip { position: absolute; left: 10px; top: 10px; max-width: calc(100% - 20px); font: 500 12px var(--font-mono); color: var(--mat-text); background: color-mix(in srgb, var(--mat) 80%, transparent); padding: 3px 8px; border-radius: 4px; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
@@ -317,6 +322,7 @@ pre.summary { white-space: pre-wrap; font: 13px/1.55 var(--font-mono); backgroun
         <div class="stage">
           <span class="chip" id="chip">Preview</span>
           <canvas id="cv" width="1000" height="600" aria-label="Label preview"></canvas>
+          <span class="mock">Mock design</span>
         </div>
         <div class="card cutpic" id="cutPic" hidden>
           <img id="cutImg" alt="">
@@ -326,7 +332,7 @@ pre.summary { white-space: pre-wrap; font: 13px/1.55 var(--font-mono); backgroun
           <h3>Your request</h3>
           <p class="req-line" id="reqTitle"></p>
           <p class="req-line" id="reqQty"></p>
-          <p class="note">We do not show rates on this page. After you send your request, we review it and share the rate on WhatsApp.</p>
+          <p class="note">This is a mock design. After you send your request, we review it and share the final design and rate on WhatsApp.</p>
         </div>
       </div>
 
@@ -361,7 +367,7 @@ pre.summary { white-space: pre-wrap; font: 13px/1.55 var(--font-mono); backgroun
 
     <section class="card order" id="orderCard">
       <h2>Send your request</h2>
-      <p class="note" style="margin:0">We share rates only for complete requests, so please fill in everything below.</p>
+      <p class="note" style="margin:0">We share the final design and rate on WhatsApp, and only for complete requests, so please fill in everything below.</p>
       <ul class="need"><li>Your artwork file, chosen in step 4</li><li>Your quantity, in step 7</li><li>Your company details, below</li></ul>
       <div class="card" style="margin-top:14px;background:var(--bg)"><b id="ordLine"></b></div>
       <form id="form" novalidate>
