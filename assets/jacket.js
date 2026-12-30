@@ -1,6 +1,7 @@
 // jacket.js: the particle jacket in the hero.
 // Particles gather into a jacket, the zipper opens and closes, and choosing an
-// accessory from the list lights up where it goes on the garment.
+// accessory from the list lights up where it goes on the garment, and touching a
+// part of the garment chooses that accessory in the list.
 (function () {
   var canvas = document.getElementById('jacket-canvas');
   if (!canvas || !canvas.getContext) return;
@@ -196,6 +197,11 @@
   // ---------- State ----------
   var HIGHLIGHT = { zippers: ['zip', 'slider'], thread: ['seam'], buttons: ['button'], rivets: ['rivet'], elastic: ['rib'], labels: ['label'], tagpins: ['tag'], drawcords: ['cord'] };
   var active = 'zippers';
+  // Where each caption's leader line ends on the garment
+  var ANCHOR = { labels: [358, 330], drawcords: [578, 898], buttons: [168, 680], rivets: [312, 748], elastic: [372, 800], tagpins: [866, 850] };
+  var stage = canvas.parentElement;
+  var callout = document.getElementById('jacket-caption');
+  var lineT = 1;
   var zipT = 0;            // 0 = open, 1 = closed
   var zipTarget = 0;
   var zipClock = 0;
@@ -208,7 +214,7 @@
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    scale = Math.min(W, H) / 1000 * 1.1;
+    scale = Math.min(W, H) / 1000 * 1.0;
     offX = (W - 1000 * scale) / 2 - 10 * scale; offY = (H - 1000 * scale) / 2 - 2 * scale;
   }
 
@@ -303,6 +309,24 @@
         ctx.fillRect(px - size / 2, py - size / 2, size, size);
       }
     }
+    // Leader line from the part to its caption
+    if (callout && callout.offsetParent) {
+      lineT = reduce ? 1 : Math.min(1, lineT + dt * 3);
+      var an = active === 'zippers' ? [CX, sliderY - 14] : ANCHOR[active];
+      if (an) {
+        var sr = canvas.getBoundingClientRect(), cr = callout.getBoundingClientRect();
+        var ax = offX + an[0] * scale, ay = offY + an[1] * scale;
+        var l = cr.left - sr.left - 6, r = cr.right - sr.left + 6, tp = cr.top - sr.top - 4, bt = cr.bottom - sr.top + 4;
+        var bx = Math.max(l, Math.min(ax, r)), by = Math.max(tp, Math.min(ay, bt));
+        if (bx > l && bx < r && by > tp && by < bt) by = ay < (tp + bt) / 2 ? tp : bt;
+        var ex = ax + (bx - ax) * lineT, ey = ay + (by - ay) * lineT;
+        ctx.globalAlpha = 0.8;
+        ctx.strokeStyle = 'rgb(242,72,58)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = 'rgb(242,72,58)';
+        ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     ctx.globalAlpha = 1;
     if (running && !reduce) requestAnimationFrame(frame);
   }
@@ -318,11 +342,47 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) running = false; else go(); });
   if (reduce) { zipT = 1; frame(performance.now()); } else requestAnimationFrame(frame);
 
+  // ---------- Touch a part of the jacket to choose it ----------
+  // Pointing at a zipper, label, cord, button, rivet, rib or tag picks that accessory in the list.
+  var PICK = { zip: 'zippers', slider: 'zippers', label: 'labels', cord: 'drawcords', button: 'buttons', rivet: 'rivets', rib: 'elastic', tag: 'tagpins' };
+  function partAt(clientX, clientY) {
+    var r = canvas.getBoundingClientRect();
+    var x = (clientX - r.left - offX) / scale, y = (clientY - r.top - offY) / scale;
+    var best = null, bestD = 26 * 26;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i], key = PICK[p.part];
+      if (!key) continue;
+      var px = p.part === 'slider' ? CX + p.ox : p.tx, py = p.part === 'slider' ? HEM_Y - zipT * (HEM_Y - NECK_Y) + p.oy : p.ty;
+      var d = (px - x) * (px - x) + (py - y) * (py - y);
+      if (d < bestD) { bestD = d; best = key; }
+    }
+    return best;
+  }
+  function pick(key) {
+    if (!key || key === active) return;
+    canvas.dispatchEvent(new CustomEvent('jacket:pick', { detail: key, bubbles: true }));
+  }
+  var hoverTimer = 0, hoverKey = null;
+  canvas.addEventListener('pointermove', function (e) {
+    var key = partAt(e.clientX, e.clientY);
+    canvas.style.cursor = key ? 'pointer' : '';
+    if (e.pointerType !== 'mouse' || key === hoverKey) return;
+    hoverKey = key; clearTimeout(hoverTimer);
+    if (key) hoverTimer = setTimeout(function () { pick(key); }, 140);
+  });
+  canvas.addEventListener('pointerleave', function () { hoverKey = null; clearTimeout(hoverTimer); canvas.style.cursor = ''; });
+  canvas.addEventListener('click', function (e) { pick(partAt(e.clientX, e.clientY)); });
+
   window.mgJacket = {
     select: function (key) {
       if (!HIGHLIGHT[key]) return;
       if (key === 'zippers' && active !== 'zippers') zipClock = 2.6 + 4.6; // start by unzipping
       active = key;
+      if (stage) stage.setAttribute('data-part', key);
+      if (callout && !reduce) {
+        callout.classList.remove('is-in'); void callout.offsetWidth; lineT = 0;
+        requestAnimationFrame(function () { callout.classList.add('is-in'); });
+      }
       if (reduce) { zipT = 1; frame(performance.now()); }
     }
   };

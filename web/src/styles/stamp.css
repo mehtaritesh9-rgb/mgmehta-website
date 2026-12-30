@@ -1,0 +1,15 @@
+/* Hallmark · shape: Catalogue (the range as an index) · genre: editorial · theme: Manifesto (deal 2/3, seed garment-accessories-manufacturer-wholesaler-ab66·47033627·2026-12-28·r0) · redesign: full
+ * hero: Stage (/), Banner (product pages) · nav: slab · footer: mast · imagery: the product (the jacket figure, Loop-X art, product art, catalogue covers) · type: Archivo headings in sentence case over Public Sans (owner asked for professional fonts, replacing Anton capitals) · signature: the jacket that lights each trim where it sits on the garment
+ * axes: dark/display-condensed/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a generic trims page; led with the jacket and the twelve-line range index instead of icon tiles */
+/* Hallmark · the owner swapped the Hairline label figure for the catalogue covers, all six side by side, so buyers open and compare them in one place */
+/* Hallmark · waive 38iii · two red words in the hero head, one store · all your garment trims from one store is the offer the page makes */
+/* Hallmark · waive 44c · product pages open on a Banner: the h1, two actions and the what we supply list, and the range rows start under the fold line · buyers arrive from search on a product page and want the range, not a poster */
+/* Hallmark · the get a rate band is a raised panel under a red bar, so every button on the site behaves the same: red primaries, outlines that fill red on hover (owner's ask) */
+/* Hallmark · answered F15 · column gaps follow the tokens: the head split, the hero and the grids each take one step of the scale */
+/* Hallmark · answered F1 · apostrophes in the owner's product copy are kept as typed; changing them is a copy edit for the owner */
+/* Hallmark · dismissed 58 · product pages keep every product line the owner wrote; the copy budget is a note on a redesign */
+/* Hallmark · dropped #about, tel:+917925623367 · the Our story link went with the stat row, the nav still links /#about, and the shared footer dials the same number as tel:07925623367 */
+/* Hallmark · dismissed 44d · the privacy policy is one long legal text, read top to bottom, with no hero to fit a screen */
+/* Hallmark · dropped the stat row, the icon card grid and the eyebrow labels · their facts moved to the figures strip, the range index and the headings */
+/* Built with Astryx (Meta's design system): Manifesto theme in src/themes, components rendered to static HTML by web/src/render.tsx */

@@ -1,0 +1,5 @@
+web/node_modules/
+web/.build/
+web/tmp/
+.hallmark/
+web/package-lock.json

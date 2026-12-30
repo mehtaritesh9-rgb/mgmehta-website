@@ -54,6 +54,10 @@
       if (window.mgJacket) window.mgJacket.select(btn.getAttribute('data-key'));
       if (focus) btn.focus();
     }
+    // Touching a part of the jacket chooses its accessory
+    document.addEventListener('jacket:pick', function (e) {
+      for (var j = 0; j < items.length; j++) if (items[j].getAttribute('data-key') === e.detail) { select(items[j]); return; }
+    });
     items.forEach(function (b, idx) {
       b.addEventListener('click', function () { select(b); });
       b.addEventListener('keydown', function (e) {
