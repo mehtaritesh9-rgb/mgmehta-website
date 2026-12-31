@@ -382,3 +382,84 @@ mark { background: none; color: var(--color-accent-text); }
 }
 @media (max-width: 26rem) { .brand-name { font-size: 1rem; } .header-actions { gap: var(--space-xs); } }
 @media (max-width: 22rem) { .brand-name { display: none; } }
+
+/* ---------- Glass and gradients (owner asked for Apple-style glass buttons) ---------- */
+:root {
+  --glass-top: oklch(100% 0 0 / 0.16);
+  --glass-bottom: oklch(100% 0 0 / 0.04);
+  --glass-edge: oklch(100% 0 0 / 0.22);
+  --glass-shine: oklch(100% 0 0 / 0.38);
+  --glass-shade: oklch(0% 0 0 / 0.28);
+  --red-glass-top: oklch(66% 0.215 28 / 0.96);
+  --red-glass-bottom: oklch(50% 0.205 27 / 0.94);
+  --glow-red: oklch(56% 0.228 28 / 0.22);
+  --glow-warm: oklch(70% 0.09 70 / 0.08);
+  --glow-cool: oklch(60% 0.04 250 / 0.07);
+  --radius-pill: 999px;
+  --glass-blur: blur(18px) saturate(1.7);
+}
+/* red light in the black: a deep red glow behind the page, red-to-black bands, a red-lit footer */
+:root {
+  --red-glow-strong: oklch(48% 0.2 27 / 0.55);
+  --red-glow-soft: oklch(42% 0.17 26 / 0.32);
+  --red-deep: oklch(24% 0.09 26);
+  --red-deeper: oklch(17% 0.045 26);
+  --red-ember: oklch(34% 0.14 27);
+}
+.site-root {
+  background:
+    radial-gradient(60rem 42rem at 92% -6%, var(--red-glow-strong), transparent 65%),
+    radial-gradient(48rem 38rem at -8% 72%, var(--red-glow-soft), transparent 62%),
+    linear-gradient(180deg, var(--color-paper) 0%, var(--red-deeper) 55%, var(--color-paper) 100%);
+  background-attachment: fixed;
+}
+.site-header { background: color-mix(in oklch, var(--color-paper) 55%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.band { background: linear-gradient(135deg, var(--red-deep) 0%, var(--red-deeper) 45%, color-mix(in oklch, var(--color-paper) 70%, transparent) 100%); border-color: color-mix(in oklch, var(--red-ember) 60%, transparent); }
+.cta-band { background: radial-gradient(50rem 30rem at 100% 0%, var(--red-glow-strong), transparent 70%), linear-gradient(120deg, var(--red-ember) 0%, var(--red-deep) 40%, var(--color-paper) 100%); }
+.supply, .enquiry { background: linear-gradient(160deg, var(--red-deep) 0%, var(--red-deeper) 50%, var(--color-paper) 100%); }
+.site-footer { background: radial-gradient(70rem 30rem at 50% 115%, var(--red-glow-strong), transparent 70%), linear-gradient(180deg, transparent, var(--red-deeper)); }
+
+/* every button is a pill of glass */
+.astryx-button, .submit, .wa-float, .search-open, .chip { border-radius: var(--radius-pill); }
+.astryx-button[data-variant="primary"], .submit, .wa-float {
+  background: linear-gradient(180deg, var(--red-glass-top), var(--red-glass-bottom));
+  color: var(--color-accent-ink);
+  box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 -1px 0 var(--glass-shade), 0 10px 28px -14px var(--color-accent);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.astryx-button[data-variant="secondary"], .search-open, .chip {
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  color: var(--color-ink);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-shine);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+/* hover: the button under the pointer turns to red glass and lifts */
+.astryx-button:hover, .submit:hover, .wa-float:hover, .chip:hover {
+  background: linear-gradient(180deg, var(--red-glass-top), var(--red-glass-bottom));
+  color: var(--color-accent-ink);
+  box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 -1px 0 var(--glass-shade), 0 14px 30px -14px var(--color-accent);
+  transform: translateY(-2px);
+}
+.search-open:hover { box-shadow: inset 0 0 0 1px var(--glass-shine), inset 0 1px 0 var(--glass-shine); }
+/* in a pair, the red one steps back to clear glass while its neighbour is hovered */
+:has(> .astryx-button[data-variant="secondary"]:hover) > .astryx-button[data-variant="primary"] {
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-shine);
+  transform: none;
+}
+.astryx-button, .submit, .wa-float, .chip, .search-open {
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.astryx-button:active, .submit:active, .wa-float:active, .chip:active { transform: translateY(0) scale(0.98); }
+/* the sticky header turns to frosted glass once the page scrolls */
+.site-header.is-scrolled { background: color-mix(in oklch, var(--color-paper) 62%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+@media (prefers-reduced-motion: reduce) {
+  .astryx-button, .submit, .wa-float, .chip, .search-open { transition: none; }
+  .astryx-button:hover, .submit:hover, .wa-float:hover, .chip:hover, .astryx-button:active, .submit:active, .wa-float:active, .chip:active { transform: none; }
+}
+:root { --hot-from: oklch(66% 0.23 28); --hot-to: oklch(76% 0.16 55); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hot { background: linear-gradient(100deg, var(--hot-from), var(--hot-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
