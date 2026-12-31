@@ -8,7 +8,7 @@ export const WA_LOOPX = wa('Hi M.G. Mehta & Sons, please share the Loop-X drawco
 
 /** An icon from the site's sprite, decorative beside its label. */
 export const Icon = ({name}: {name: string}) => (
-  <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><use href={'/assets/icons.svg#' + name} /></svg>
+  <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><use href={'/assets/icons.svg?v=2#' + name} /></svg>
 );
 
 export type Btn = {href: string; text: string; external?: boolean; kind?: string; id?: string};
